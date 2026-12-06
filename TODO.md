@@ -34,3 +34,41 @@ Pending: autocomplete interactive smoke (requires new shell session).
 
 ## Verification still to run
 - Autocomplete interactive smoke (open a fresh shell with the new binary on PATH; the `precog doctor` "terminal not running with latest integration" warning will clear on restart).
+
+---
+
+# TODO — Amazon de-branding follow-ups
+
+The desktop app (`crates/fig_desktop` + `packages/dashboard-app`) was cleaned in
+`chore(desktop): strip Amazon branding and leftovers of removed features`. Still open:
+
+- [ ] **Telemetry still goes to AWS.** `fig_telemetry` uses AWS Cognito + the AWS toolkit
+      telemetry endpoint (`amzn-toolkit-telemetry-client`). Decide: remove telemetry entirely,
+      or point it at our own endpoint. The dashboard's telemetry toggle says it sends to
+      "the upstream (AWS) telemetry service". Update that text when this changes.
+- [ ] **Rename the `@aws/amazon-q-developer-cli-api-bindings` npm package** (`packages/api-bindings`)
+      and its ~70 importers (autocomplete, autocomplete-app, autocomplete-parser,
+      api-bindings-wrappers, dashboard-app, tests/fig-api). Also rename the `@amzn/*` workspace
+      package scopes (e.g. `@amzn/dashboard-app`, `@amzn/types`).
+- [ ] **CLI (`q_cli`) still opens the AWS uninstall survey:** `fig_install::UNINSTALL_URL`
+      (`https://pulse.aws/...`), used in `cli/uninstall.rs`, `cli/app/mod.rs`,
+      `cli/internal/mod.rs`. Remove it or replace it.
+- [ ] **AWS docs links in `fig_util::consts::url`** (`AUTOCOMPLETE_WIKI`, `AUTOCOMPLETE_SSH_WIKI`, …),
+      e.g. used by `precog doctor`'s sshd_config check.
+- [ ] **`CHAT_BINARY_NAME`** is still in `fig_util` and `fig_log` (`q chat` was removed).
+- [ ] **`OnboardingAction::PostLogin`** in `proto/fig.proto` is a no-op left over from the auth
+      removal. Drop it from the proto + handlers.
+- [ ] **GNOME extensions** (`extensions/gnome-extension`, `extensions/gnome-legacy-extension`):
+      `amazon-q-for-cli-*` schema/resource names, UUIDs, README.
+- [ ] **VS Code / JetBrains extensions** (`extensions/vscode`, `extensions/jetbrains`): Amazon
+      naming in the manifests and README.
+- [ ] **Repo docs:** `SECURITY.md`, `turbo.json`, and the `packages/*/package.json` `repository`
+      fields still point at `aws/amazon-q-developer-cli`.
+- [ ] **Licensing:** `packages/dashboard-app/public/license/NOTICE.txt` and the root `NOTICE`
+      keep the Amazon attribution. That is required for the Apache-2.0 upstream, so keep the
+      attribution, but check the wording.
+- [ ] **Rustfmt drift:** under the current nightly, `cargo +nightly fmt --check` fails across
+      the workspace (comment re-wrapping), which blocks the pre-commit hook. Pin the nightly
+      date in CI/hook, or reformat once.
+- [ ] Smoke-test the dashboard on macOS after these changes (onboarding modal wordmark,
+      Preferences, Help page).
