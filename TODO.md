@@ -86,6 +86,8 @@ The desktop app (`crates/fig_desktop` + `packages/dashboard-app`) was cleaned in
       into an app bundle. On Linux the AppImage-extracted `precogchat` stays until `precog uninstall`,
       because deleting it blindly could remove a user's own file. Decide whether to add a guarded
       migration. Leave the upstream `qchat` name alone: it may belong to a real Amazon Q install.
+- [ ] **`precog uninstall` deletes `~/.local/bin/precogchat` unconditionally** (`fig_install/src/common.rs`
+      `all_binary_names`). We no longer ship it, so add an ownership check or drop it from the list.
 - [ ] **`build-scripts` ruff lint** fails under current ruff (12 pre-existing errors: import sorting, UP035…).
       Pin ruff or run `ruff check --fix`.
 - [ ] Smoke-test the dashboard on macOS after these changes (onboarding modal wordmark,

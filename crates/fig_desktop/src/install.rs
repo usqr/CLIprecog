@@ -297,11 +297,15 @@ pub async fn initialize_fig_dir(env: &fig_os_shim::Env) -> anyhow::Result<()> {
     }
 
     // The chat binary is no longer bundled; remove the symlink older installs created. Only touch
-    // it if it is a symlink that is dangling or points into an app bundle, never a user's own file.
+    // it if it is dangling or points into our app bundle, never a user's own file.
     let old_chat_path = local_bin.join(CHAT_BINARY_NAME);
     if old_chat_path.is_symlink() {
         let points_into_bundle = std::fs::read_link(&old_chat_path)
-            .map(|target| target.to_string_lossy().contains(".app/Contents/MacOS/"))
+            .map(|target| {
+                target
+                    .to_string_lossy()
+                    .contains(&format!("{}/Contents/MacOS/", fig_util::consts::APP_BUNDLE_NAME))
+            })
             .unwrap_or(false);
         if points_into_bundle || !old_chat_path.exists() {
             if let Err(err) = tokio::fs::remove_file(&old_chat_path).await {
