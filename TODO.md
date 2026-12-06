@@ -67,6 +67,9 @@ The desktop app (`crates/fig_desktop` + `packages/dashboard-app`) was cleaned in
 - [ ] **Licensing:** `packages/dashboard-app/public/license/NOTICE.txt` and the root `NOTICE`
       keep the Amazon attribution. That is required for the Apache-2.0 upstream, so keep the
       attribution, but check the wording.
+- [ ] **CI `Deny` job is red on `main`:** its container can't find the `1.88.0-x86_64-unknown-linux-musl`
+      toolchain that `rust-toolchain.toml` requires ("override toolchain … is not installed"). Install
+      that target/toolchain in the job (or drop the musl target from `rust-toolchain.toml` for it).
 - [ ] **Rustfmt drift:** under the current nightly, `cargo +nightly fmt --check` fails across
       the workspace (comment re-wrapping), which blocks the pre-commit hook. Pin the nightly
       date in CI/hook, or reformat once.
