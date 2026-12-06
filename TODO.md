@@ -73,13 +73,14 @@ The desktop app (`crates/fig_desktop` + `packages/dashboard-app`) was cleaned in
 - [ ] **Packaging scripts are still Amazon Q-branded** (`build-scripts/const.py`, `manifest.py`):
       `APP_NAME = "Amazon Q"`, `MACOS_BUNDLE_ID = "com.amazon.codewhisperer"`, binaries `q`/`qterm`/`q-desktop`,
       `LINUX_PACKAGE_NAME = "amazon-q"`, `com.amazon.*` signing identifiers, `"packaged_by": "amazon"`.
+      `bundle/linux/install.sh` also still installs `q`/`qterm`, so packaged builds don't match the
+      `precog` name the dashboard/help text uses.
       Align them with `fig_util::consts` (Precog / `dev.precog.cli` / `precog` / `precogterm`). The S3/CodeSigning
       upload steps in `build.py` are AWS-internal too. (The chat-binary download was already removed in PR #9.)
 - [ ] **`crates/fig_desktop/Makefile` `install-macos-bundle`** installs the binary as `fig_desktop`, but the
       launch agent expects `APP_PROCESS_NAME` (`q_desktop`). It also writes no Info.plist. Fix the target or
       drop it (`ops-scripts/reinstall.sh` is the real path). This was there before the PR #9 review.
-- [ ] **Dashboard "View licenses"** opens the hard-coded `file:///Applications/Precog.app/...`, which breaks if
-      the app is installed elsewhere (e.g. `~/Applications`). Get the bundle path from the platform API.
+- [x] **Dashboard "View licenses"** now resolves NOTICE.txt from `fig.constants.bundlePath` (PR #9).
 - [ ] **`build-scripts` ruff lint** fails under current ruff (12 pre-existing errors: import sorting, UP035…).
       Pin ruff or run `ruff check --fix`.
 - [ ] Smoke-test the dashboard on macOS after these changes (onboarding modal wordmark,
