@@ -194,6 +194,7 @@ pub async fn initialize_fig_dir(env: &fig_os_shim::Env) -> anyhow::Result<()> {
         create_launch_agent,
     };
     use fig_util::{
+        CHAT_BINARY_NAME,
         OLD_CLI_BINARY_NAMES,
         OLD_PTY_BINARY_NAMES,
         Shell,
@@ -293,6 +294,15 @@ pub async fn initialize_fig_dir(env: &fig_os_shim::Env) -> anyhow::Result<()> {
             }
         },
         None => error!("Failed to find {CLI_BINARY_NAME} in bundle"),
+    }
+
+    // The chat binary is no longer bundled; remove the symlink older installs left behind, but only
+    // if it is dangling so we never touch a file the user put there themselves.
+    let old_chat_path = local_bin.join(CHAT_BINARY_NAME);
+    if old_chat_path.is_symlink() && !old_chat_path.exists() {
+        if let Err(err) = tokio::fs::remove_file(&old_chat_path).await {
+            warn!(%err, "Failed to remove stale {CHAT_BINARY_NAME} symlink");
+        }
     }
 
     if let Some(bundle_path) = get_bundle_path() {
