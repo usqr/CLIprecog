@@ -296,12 +296,17 @@ pub async fn initialize_fig_dir(env: &fig_os_shim::Env) -> anyhow::Result<()> {
         None => error!("Failed to find {CLI_BINARY_NAME} in bundle"),
     }
 
-    // The chat binary is no longer bundled; remove the symlink older installs left behind, but only
-    // if it is dangling so we never touch a file the user put there themselves.
+    // The chat binary is no longer bundled; remove the symlink older installs created. Only touch
+    // it if it is a symlink that is dangling or points into an app bundle, never a user's own file.
     let old_chat_path = local_bin.join(CHAT_BINARY_NAME);
-    if old_chat_path.is_symlink() && !old_chat_path.exists() {
-        if let Err(err) = tokio::fs::remove_file(&old_chat_path).await {
-            warn!(%err, "Failed to remove stale {CHAT_BINARY_NAME} symlink");
+    if old_chat_path.is_symlink() {
+        let points_into_bundle = std::fs::read_link(&old_chat_path)
+            .map(|target| target.to_string_lossy().contains(".app/Contents/MacOS/"))
+            .unwrap_or(false);
+        if points_into_bundle || !old_chat_path.exists() {
+            if let Err(err) = tokio::fs::remove_file(&old_chat_path).await {
+                warn!(%err, "Failed to remove stale {CHAT_BINARY_NAME} symlink");
+            }
         }
     }
 
@@ -572,6 +577,7 @@ async fn install_autostart_entry(
 #[cfg(target_os = "linux")]
 async fn install_appimage_binaries(ctx: &Context) -> anyhow::Result<()> {
     use fig_util::consts::{
+        CHAT_BINARY_NAME,
         CLI_BINARY_NAME,
         PTY_BINARY_NAME,
     };
@@ -580,6 +586,15 @@ async fn install_appimage_binaries(ctx: &Context) -> anyhow::Result<()> {
 
     if !home_local_bin_ctx(ctx)?.exists() {
         ctx.fs().create_dir_all(home_local_bin_ctx(ctx)?).await?;
+    }
+
+    // The chat binary is no longer shipped; remove the copy older AppImage versions extracted here
+    // (uninstall removes the same path).
+    let old_chat_path = home_local_bin_ctx(ctx)?.join(CHAT_BINARY_NAME);
+    if ctx.fs().exists(&old_chat_path) {
+        if let Err(err) = ctx.fs().remove_file(&old_chat_path).await {
+            tracing::warn!(%err, "Failed to remove stale {CHAT_BINARY_NAME} binary");
+        }
     }
 
     // Extract and install the CLI + PTY under home local bin, if required.

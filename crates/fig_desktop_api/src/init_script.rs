@@ -65,6 +65,19 @@ pub struct Constants {
     linux: LinuxConstants,
 }
 
+/// The running app bundle (e.g. `/Applications/Precog.app`), wherever it is installed.
+#[cfg(target_os = "macos")]
+fn bundle_path() -> Option<Utf8PathBuf> {
+    macos_utils::bundle::get_bundle_path()
+        .and_then(|path| Utf8PathBuf::try_from(path).ok())
+        .filter(|path| path.extension() == Some("app"))
+}
+
+#[cfg(not(target_os = "macos"))]
+fn bundle_path() -> Option<Utf8PathBuf> {
+    None
+}
+
 impl Constants {
     fn new(support_api_proto: bool) -> Self {
         let ctx = Context::new();
@@ -96,7 +109,7 @@ impl Constants {
             cli: which(CLI_BINARY_NAME)
                 .ok()
                 .and_then(|exe| Utf8PathBuf::try_from(exe).ok()),
-            bundle_path: None,
+            bundle_path: bundle_path(),
             remote: None,
             home: directories::home_dir_utf8().ok(),
             fig_dot_dir: directories::fig_data_dir_utf8().ok(),

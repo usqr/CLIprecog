@@ -18,8 +18,10 @@ export default function Page() {
           variant="link"
           className="px-0 text-blue-500 hover:underline decoration-1 underline-offset-1 hover:text-blue-800 hover:underline-offset-4 transition-all duration-100 text-sm"
           onClick={() => {
+            const bundlePath =
+              window.fig?.constants?.bundlePath ?? "/Applications/Precog.app";
             Native.open(
-              "file:///Applications/Precog.app/Contents/Resources/dashboard/license/NOTICE.txt",
+              `file://${bundlePath}/Contents/Resources/dashboard/license/NOTICE.txt`,
             );
           }}
         >
