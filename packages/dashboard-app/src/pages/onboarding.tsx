@@ -1,8 +1,6 @@
 import autocompleteDemo from "@assets/images/autocomplete_demo.gif";
 import { Link } from "@/components/ui/link";
-import { AUTOCOMPLETE_SSH_WIKI_URL, KIRO_CLI_URL } from "@/lib/constants";
 import { Terminal } from "@/components/ui/terminal";
-import { KiroLogo } from "@/components/svg/logo";
 
 export default function Page() {
   return (
@@ -12,35 +10,8 @@ export default function Page() {
           Getting started
         </h1>
       </div>
-      <section className="flex flex-col p-6 gap-4 w-full rounded-2xl items-start text-white q-banner">
-        <div className="flex flex-row gap-4 w-full items-center">
-          <div className="flex-shrink-0">
-            <KiroLogo size={60} />
-          </div>
-          <div className="flex flex-col gap-1">
-            <h1 className="font-bold text-lg font-ember leading-none">
-              Amazon Q Developer CLI users can now upgrade to the Kiro CLI
-            </h1>
-            <p className="text-sm leading-tight">
-              Your existing Q Developer CLI workflows and subscription continue
-              to work without any changes. You can update to Kiro CLI manually
-              with{" "}
-              <code style={{ color: "var(--q-banner-link)" }}>q update</code>{" "}
-              today, or wait for the auto-update on 11/24 to apply the change.{" "}
-              <Link
-                href={KIRO_CLI_URL}
-                className="font-medium no-underline"
-                variant="primary"
-                style={{ color: "var(--q-banner-link)" }}
-              >
-                Learn more &gt;
-              </Link>
-            </p>
-          </div>
-        </div>
-      </section>
       <div className="flex flex-col gap-2 w-full border bg-zinc-50 border-zinc-200 dark:bg-zinc-900 dark:border-zinc-600 rounded-lg p-4 mb-4 overflow-x-auto">
-        <h2 className="font-bold font-ember tracking-tight text-lg dark:text-zinc-300">
+        <h2 className="font-bold font-heading tracking-tight text-lg dark:text-zinc-300">
           Launch a new shell session to start using autocomplete!
         </h2>
         <ol className="flex flex-col gap-0.5 text-zinc-600 dark:text-zinc-400">
@@ -58,29 +29,6 @@ export default function Page() {
               <span className="font-semibold">Want to customize settings?</span>{" "}
               Use the tabs in the sidebar.
             </span>
-          </li>
-          <li>
-            <div className="text-sm flex flex-row items-center gap-1 flex-wrap">
-              <div className="w-10.5">
-                <div className="rounded-full px-2 py-0.5 bg-rose-400/50 dark:bg-rose-600/50 border border-rose-400/80 dark:border-rose-600/80 relative motion-safe:animate-shine before:absolute before:inset-0 before:transform before:-translate-x-full motion-safe:before:animate-shimmer before:bg-gradient-to-r before:filter before:from-rose-600/0 before:via-rose-600/40 before:to-bg-rose-600/0 isolate overflow-hidden mb-0">
-                  <span className="relative z-10 flex items-center">
-                    <p className="tracking-normal text-xs font-medium text-black dark:text-white">
-                      New
-                    </p>
-                  </span>
-                </div>
-              </div>
-              <span className="font-semibold whitespace-nowrap">
-                Want to use SSH?
-              </span>
-              <span className="whitespace-pre">
-                See{" "}
-                <Link href={AUTOCOMPLETE_SSH_WIKI_URL} variant="blue">
-                  Using CLI Autocomplete on a remote machine
-                </Link>{" "}
-                for more information.
-              </span>
-            </div>
           </li>
         </ol>
       </div>

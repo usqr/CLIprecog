@@ -502,28 +502,12 @@ impl WebviewManager {
                             tray.set_icon_as_template(true);
                             tray.set_menu(Some(Box::new(get_context_menu())));
                         },
-                        Event::ReloadCredentials => {
-                            // tray.set_menu(Some(Box::new(get_context_menu())));
-
-                            let autocomplete_enabled =
-                                !fig_settings::settings::get_bool_or("autocomplete.disable", false)
-                                    && PlatformState::accessibility_is_enabled().unwrap_or(true);
-                            // && fig_request::fig_auth::is_logged_in();
-
-                            proxy
-                                .send_event(Event::WindowEvent {
-                                    window_id: AUTOCOMPLETE_ID,
-                                    window_event: WindowEvent::SetEnabled(autocomplete_enabled),
-                                })
-                                .unwrap();
-                        },
                         Event::ReloadAccessibility => {
                             // tray.set_menu(Some(Box::new(get_context_menu())));
 
                             let autocomplete_enabled =
                                 !fig_settings::settings::get_bool_or("autocomplete.disable", false)
                                     && PlatformState::accessibility_is_enabled().unwrap_or(true);
-                            // && fig_request::fig_auth::is_logged_in();
 
                             proxy
                                 .send_event(Event::WindowEvent {

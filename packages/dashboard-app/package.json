@@ -2,7 +2,7 @@
   "name": "@amzn/dashboard-app",
   "private": true,
   "version": "1.0.0",
-  "repository": "https://github.com/aws/amazon-q-developer-cli",
+  "repository": "https://github.com/usqr/CLIprecog",
   "type": "module",
   "scripts": {
     "dev": "vite",

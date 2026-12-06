@@ -44,7 +44,6 @@ pub const OLD_PTY_BINARY_NAMES: &[&str] = &["cwterm"];
 pub const GITHUB_REPO_NAME: &str = "usqr/CLIprecog";
 
 pub mod url {
-    pub const USER_MANUAL: &str = "https://docs.aws.amazon.com/amazonq/latest/qdeveloper-ug/command-line.html";
     pub const AUTOCOMPLETE_WIKI: &str =
         "https://docs.aws.amazon.com/amazonq/latest/qdeveloper-ug/command-line-autocomplete.html";
     pub const AUTOCOMPLETE_SSH_WIKI: &str =

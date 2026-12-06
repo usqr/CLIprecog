@@ -1,6 +1,5 @@
 import StatusCheck from "@/components/installs/statusCheck";
 import { Code } from "@/components/text/code";
-import { Link } from "@/components/ui/link";
 import support from "@/data/help";
 import installChecks from "@/data/install";
 import { usePlatformInfo } from "@/hooks/store/usePlatformInfo";
@@ -48,25 +47,6 @@ export default function Page() {
               );
             })}
           </ol>
-          <div className="flex flex-col">
-            <span className="text-zinc-500 dark:text-zinc-400">
-              You can also check out the following:
-            </span>
-            <div className="flex gap-4">
-              {support.links.map((link, i) => {
-                return (
-                  <Link
-                    key={i}
-                    href={link.url}
-                    variant="blue"
-                    className="font-medium"
-                  >
-                    {link.text} →
-                  </Link>
-                );
-              })}
-            </div>
-          </div>
         </div>
       </div>
     </div>
