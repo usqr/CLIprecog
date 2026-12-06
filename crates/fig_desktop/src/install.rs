@@ -577,7 +577,6 @@ async fn install_autostart_entry(
 #[cfg(target_os = "linux")]
 async fn install_appimage_binaries(ctx: &Context) -> anyhow::Result<()> {
     use fig_util::consts::{
-        CHAT_BINARY_NAME,
         CLI_BINARY_NAME,
         PTY_BINARY_NAME,
     };
@@ -586,15 +585,6 @@ async fn install_appimage_binaries(ctx: &Context) -> anyhow::Result<()> {
 
     if !home_local_bin_ctx(ctx)?.exists() {
         ctx.fs().create_dir_all(home_local_bin_ctx(ctx)?).await?;
-    }
-
-    // The chat binary is no longer shipped; remove the copy older AppImage versions extracted here
-    // (uninstall removes the same path).
-    let old_chat_path = home_local_bin_ctx(ctx)?.join(CHAT_BINARY_NAME);
-    if ctx.fs().exists(&old_chat_path) {
-        if let Err(err) = ctx.fs().remove_file(&old_chat_path).await {
-            tracing::warn!(%err, "Failed to remove stale {CHAT_BINARY_NAME} binary");
-        }
     }
 
     // Extract and install the CLI + PTY under home local bin, if required.

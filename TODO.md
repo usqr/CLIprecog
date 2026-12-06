@@ -80,7 +80,12 @@ The desktop app (`crates/fig_desktop` + `packages/dashboard-app`) was cleaned in
 - [ ] **`crates/fig_desktop/Makefile` `install-macos-bundle`** installs the binary as `fig_desktop`, but the
       launch agent expects `APP_PROCESS_NAME` (`q_desktop`). It also writes no Info.plist. Fix the target or
       drop it (`ops-scripts/reinstall.sh` is the real path). This was there before the PR #9 review.
-- [x] **Dashboard "View licenses"** now resolves NOTICE.txt from `fig.constants.bundlePath` (PR #9).
+- [x] **Dashboard "View licenses"** now opens the in-app `/licenses` page, which reads the bundled
+      `license/NOTICE.txt`. It works on every platform and install location (PR #9).
+- [ ] **Leftover chat binaries from older installs:** macOS removes a `~/.local/bin/precogchat` symlink
+      into an app bundle. On Linux the AppImage-extracted `precogchat` stays until `precog uninstall`,
+      because deleting it blindly could remove a user's own file. Decide whether to add a guarded
+      migration. Leave the upstream `qchat` name alone: it may belong to a real Amazon Q install.
 - [ ] **`build-scripts` ruff lint** fails under current ruff (12 pre-existing errors: import sorting, UP035…).
       Pin ruff or run `ruff check --fix`.
 - [ ] Smoke-test the dashboard on macOS after these changes (onboarding modal wordmark,
