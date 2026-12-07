@@ -19,7 +19,6 @@ profiling_early_exit = []
 alacritty_terminal = { path = "../alacritty_terminal" }
 anyhow.workspace = true
 async-trait.workspace = true
-aws-types.workspace = true
 bitflags.workspace = true
 bstr.workspace = true
 bytes.workspace = true
@@ -33,8 +32,6 @@ fig_os_shim.workspace = true
 fig_proto.workspace = true
 fig_request.workspace = true
 fig_settings.workspace = true
-fig_telemetry.workspace = true
-fig_telemetry_core.workspace = true
 fig_util.workspace = true
 filedescriptor = "0.8"
 flume = "0.11.0"

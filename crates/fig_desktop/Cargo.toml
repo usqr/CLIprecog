@@ -51,7 +51,6 @@ fig_proto.workspace = true
 fig_remote_ipc.workspace = true
 fig_request.workspace = true
 fig_settings.workspace = true
-fig_telemetry.workspace = true
 fig_util.workspace = true
 flume.workspace = true
 fnv = "1.0.7"

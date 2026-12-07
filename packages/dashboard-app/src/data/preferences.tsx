@@ -49,27 +49,6 @@ const generalPreferences = [
       },
     ],
   },
-  {
-    title: "Advanced",
-    properties: [
-      // {
-      //   id: "cli.tips.disabled",
-      //   title: "Terminal Tips",
-      //   description: "Offers tips at the top of your terminal on start",
-      //   type: "boolean",
-      //   default: false,
-      //   popular: false,
-      // },
-      {
-        id: "telemetry.enabled",
-        title: "Telemetry",
-        description: `Send ${PRODUCT_NAME} usage data to the upstream (AWS) telemetry service.`,
-        type: "boolean",
-        default: true,
-        popular: false,
-      },
-    ],
-  },
 ];
 
 export default generalPreferences;
