@@ -287,13 +287,11 @@ pub async fn initialize_fig_dir(env: &fig_os_shim::Env) -> anyhow::Result<()> {
     // it if it is dangling or points into our app bundle, never a user's own file.
     let old_chat_path = local_bin.join(CHAT_BINARY_NAME);
     if old_chat_path.is_symlink() {
-        let points_into_bundle = std::fs::read_link(&old_chat_path)
-            .map(|target| {
-                target
-                    .to_string_lossy()
-                    .contains(&format!("{}/Contents/MacOS/", fig_util::consts::APP_BUNDLE_NAME))
-            })
-            .unwrap_or(false);
+        let points_into_bundle = std::fs::read_link(&old_chat_path).is_ok_and(|target| {
+            target
+                .to_string_lossy()
+                .contains(&format!("{}/Contents/MacOS/", fig_util::consts::APP_BUNDLE_NAME))
+        });
         if (points_into_bundle || !old_chat_path.exists())
             && let Err(err) = tokio::fs::remove_file(&old_chat_path).await
         {
