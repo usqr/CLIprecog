@@ -67,12 +67,25 @@ The desktop app (`crates/fig_desktop` + `packages/dashboard-app`) was cleaned in
 - [ ] **Licensing:** `packages/dashboard-app/public/license/NOTICE.txt` and the root `NOTICE`
       keep the Amazon attribution. That is required for the Apache-2.0 upstream, so keep the
       attribution, but check the wording.
-- [ ] **CI `Deny` job is red on `main`:** its container can't find the `1.88.0-x86_64-unknown-linux-musl`
-      toolchain that `rust-toolchain.toml` requires ("override toolchain … is not installed"). Install
-      that target/toolchain in the job (or drop the musl target from `rust-toolchain.toml` for it).
-- [ ] **Rustfmt drift:** under the current nightly, `cargo +nightly fmt --check` fails across
-      the workspace (comment re-wrapping), which blocks the pre-commit hook. Pin the nightly
-      date in CI/hook, or reformat once.
+- [x] **CI `Deny` job was red on `main`.** cargo-deny now runs on the runner (pinned 0.20.2), not in
+      the action's container. Dependency bumps and dropping the orphan `semantic_search_client` crate
+      fixed most advisories. The rest are FIXME ignores in `deny.toml`, tracked below.
+- [x] **Rustfmt drift:** the Fmt job, the pre-commit hook and `pnpm format` are pinned to
+      `nightly-2026-06-20`. Bump all three together, and reformat when you do.
+- [ ] **Windows CI dropped.** The Clippy/Test Windows jobs could never pass: `fig_ipc` uses
+      `tokio::net::UnixStream` and fails with `compile_error!("Unsupported platform")`. Bring them back
+      after a named-pipe (or `uds_windows`) IPC port.
+- [ ] **`deny.toml` ignores to clear:**
+  - AWS telemetry stack (h2 0.3, rustls 0.21, rustls-webpki 0.101, pin-utils, chrono): these go
+    away with the telemetry decision above. `amzn-toolkit-telemetry-client` enables
+    `aws-smithy-runtime/tls-rustls`, which is the legacy hyper 0.14 client.
+  - RUSTSEC-2026-0459 (bundled SQLite in libsqlite3-sys 0.30): needs rusqlite >= 0.41 and a matching
+    r2d2_sqlite, and rusqlite 0.41 needs Rust 1.89. Do it together with the next toolchain bump.
+  - quick-xml 0.30 (dev-dep of vendored `crates/zbus` 4.4) and the unmaintained zvariant family:
+    move `crates/dbus` to upstream zbus 5 and drop the vendored copy.
+  - unsafe-libyaml and proc-macro-error2 via figterm's `alacritty_terminal` (serde_yaml, nu-protocol).
+- [ ] **TLS provider:** rustls 0.23.48 deprecated the `ring` provider. `fig_request` keeps it under
+      `#[allow(deprecated)]`. Move to `aws-lc-rs` (default provider, post-quantum key exchange).
 - [ ] **Packaging scripts are still Amazon Q-branded** (`build-scripts/const.py`, `manifest.py`):
       `APP_NAME = "Amazon Q"`, `MACOS_BUNDLE_ID = "com.amazon.codewhisperer"`, binaries `q`/`qterm`/`q-desktop`,
       `LINUX_PACKAGE_NAME = "amazon-q"`, `com.amazon.*` signing identifiers, `"packaged_by": "amazon"`.

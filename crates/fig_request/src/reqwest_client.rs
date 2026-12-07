@@ -50,6 +50,9 @@ pub fn create_default_root_cert_store() -> RootCertStore {
     root_cert_store
 }
 
+// rustls 0.23.48 deprecated the ring provider (no post-quantum key exchange). Keep ring for now
+// rather than silently changing the TLS backend; moving to aws-lc-rs is tracked in TODO.md.
+#[allow(deprecated)]
 fn client_config() -> ClientConfig {
     let provider = rustls::crypto::CryptoProvider::get_default()
         .cloned()

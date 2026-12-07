@@ -256,9 +256,12 @@ impl AsyncMasterPty for UnixAsyncMasterPty {
 
 impl MasterPty for UnixMasterPty {
     fn get_async_master_pty(self: Box<Self>) -> Result<Box<dyn AsyncMasterPty + Send + Sync>> {
-        Ok(Box::new(UnixAsyncMasterPty {
-            fd: AsyncFd::new(self.fd).context("Failed to create AsyncFd")?,
-        }))
+        // SAFETY: `PtyMaster` owns its fd (an `OwnedFd`) and moves into the `AsyncFd`, so the fd
+        // stays open and `as_raw_fd()` returns the same value until the `AsyncFd` is dropped.
+        let fd = unsafe { AsyncFd::register(self.fd) }
+            .map_err(io::Error::from)
+            .context("Failed to create AsyncFd")?;
+        Ok(Box::new(UnixAsyncMasterPty { fd }))
     }
 }
 
