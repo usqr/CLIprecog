@@ -18,7 +18,7 @@ pub fn create_default_root_cert_store() -> RootCertStore {
 
     // The errors are ignored because root certificates often include
     // ancient or syntactically invalid certificates
-    let rustls_native_certs::CertificateResult { certs, errors: _, .. } = rustls_native_certs::load_native_certs();
+    let rustls_native_certs::CertificateResult { certs, .. } = rustls_native_certs::load_native_certs();
     for cert in certs {
         let _ = root_cert_store.add(cert);
     }

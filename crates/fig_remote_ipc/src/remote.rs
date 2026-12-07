@@ -187,8 +187,8 @@ pub async fn handle_remote_ipc(
                                 }))
                             };
 
-                            if matches!(result, Some(clientbound::Packet::HandshakeResponse(HandshakeResponse { success: true }))) {
-                                if let Some(parent_id) = handshake.parent_id {
+                            if matches!(result, Some(clientbound::Packet::HandshakeResponse(HandshakeResponse { success: true })))
+                                && let Some(parent_id) = handshake.parent_id {
                                     let inner = figterm_state.inner.lock();
                                     let sessions = inner.linked_sessions.values();
                                     for session in sessions {
@@ -204,7 +204,6 @@ pub async fn handle_remote_ipc(
                                         }
                                     }
                                 }
-                            }
 
                             result
                         },
@@ -281,13 +280,14 @@ pub async fn handle_remote_ipc(
                             nonce,
                             response: Some(response),
                         })) => {
-                            if initialized {
-                                if let Some(nonce) = nonce {
-                                    figterm_state
-                                        .with(&session_id, |session| session.response_map.remove(&nonce))
-                                        .flatten()
-                                        .map(|channel| channel.send(response));
-                                }
+                            if initialized
+                                && let Some(nonce) = nonce
+                                && let Some(channel) = figterm_state
+                                    .with(&session_id, |session| session.response_map.remove(&nonce))
+                                    .flatten()
+                            {
+                                // The receiver may have given up waiting; nothing to do then.
+                                let _ = channel.send(response);
                             }
                             None
                         },
@@ -456,8 +456,8 @@ async fn handle_commands(
 
         let is_insert_request = matches!(request, Request::InsertText(_));
         figterm_state.with(&session_id, |session| {
-            if let Some(writer) = &session.writer {
-                if writer
+            if let Some(writer) = &session.writer
+                && writer
                     .try_send(Clientbound {
                         packet: Some(clientbound::Packet::Request(clientbound::Request {
                             request: Some(request),
@@ -465,17 +465,13 @@ async fn handle_commands(
                         })),
                     })
                     .is_ok()
-                {
-                    if is_insert_request {
-                        if let Some(ref mut metrics) = session.current_session_metrics {
-                            metrics.num_insertions += 1;
-                            metrics.end_time =
-                                OffsetDateTime::now_local().unwrap_or_else(|_| OffsetDateTime::now_utc());
-                        }
-                    }
-                    session.last_receive = Instant::now();
-                };
-            }
+            {
+                if is_insert_request && let Some(ref mut metrics) = session.current_session_metrics {
+                    metrics.num_insertions += 1;
+                    metrics.end_time = OffsetDateTime::now_local().unwrap_or_else(|_| OffsetDateTime::now_utc());
+                }
+                session.last_receive = Instant::now();
+            };
         })?;
     }
 

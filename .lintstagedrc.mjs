@@ -1,3 +1,5 @@
+import path from "node:path";
+
 export default {
   "*.{rs,toml}": () => [
     // Use RUSTFMT to point at nightly's rustfmt directly. `cargo +nightly`
@@ -11,5 +13,10 @@ export default {
   ],
   "*.py": ["ruff format --check", "ruff check"],
   "*.{ts,js,tsx,jsx,mjs}": "prettier --check",
-  "!(*test*)*": "typos --config .typos.toml",
+  // typos only applies .typos.toml's excludes to relative paths, and
+  // lint-staged passes absolute ones.
+  "!(*test*)*": (files) =>
+    `typos --force-exclude --config .typos.toml ${files
+      .map((f) => JSON.stringify(path.relative(process.cwd(), f)))
+      .join(" ")}`,
 };

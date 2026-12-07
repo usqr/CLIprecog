@@ -64,13 +64,13 @@ fn candidate_dirs() -> Vec<PathBuf> {
         paths.push(PathBuf::from(p));
     }
 
-    if let Ok(exe) = std::env::current_exe() {
-        if let Some(exe_dir) = exe.parent() {
-            // macOS bundle: <App>.app/Contents/MacOS/<exe> -> Contents/Resources/autocomplete-specs/build
-            paths.push(exe_dir.join("../Resources/autocomplete-specs/build"));
-            // Linux: <prefix>/bin/<exe> -> <prefix>/share/precog/autocomplete-specs/build
-            paths.push(exe_dir.join("../share/precog/autocomplete-specs/build"));
-        }
+    if let Ok(exe) = std::env::current_exe()
+        && let Some(exe_dir) = exe.parent()
+    {
+        // macOS bundle: <App>.app/Contents/MacOS/<exe> -> Contents/Resources/autocomplete-specs/build
+        paths.push(exe_dir.join("../Resources/autocomplete-specs/build"));
+        // Linux: <prefix>/bin/<exe> -> <prefix>/share/precog/autocomplete-specs/build
+        paths.push(exe_dir.join("../share/precog/autocomplete-specs/build"));
     }
 
     // cargo-run-from-source fallback: walk up from CWD looking for the workspace root
@@ -108,10 +108,10 @@ async fn resolve_specs_dir() -> Option<PathBuf> {
 
 async fn read_index(dir: &Path) -> Result<SpecIndex> {
     let manifest = dir.join("index.json");
-    if let Ok(bytes) = tokio::fs::read(&manifest).await {
-        if let Ok(idx) = serde_json::from_slice::<SpecIndex>(&bytes) {
-            return Ok(idx);
-        }
+    if let Ok(bytes) = tokio::fs::read(&manifest).await
+        && let Ok(idx) = serde_json::from_slice::<SpecIndex>(&bytes)
+    {
+        return Ok(idx);
     }
 
     // Fallback: build the index by walking the directory.
@@ -127,10 +127,10 @@ async fn read_index(dir: &Path) -> Result<SpecIndex> {
         let file_type = entry.file_type().await?;
         if file_type.is_dir() {
             diff_versioned.push(name.to_string());
-        } else if file_type.is_file() {
-            if let Some(stem) = name.strip_suffix(".js") {
-                completions.push(stem.to_string());
-            }
+        } else if file_type.is_file()
+            && let Some(stem) = name.strip_suffix(".js")
+        {
+            completions.push(stem.to_string());
         }
     }
     completions.sort();

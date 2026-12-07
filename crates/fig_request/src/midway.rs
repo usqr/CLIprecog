@@ -242,11 +242,11 @@ impl MidwayCookies {
 
             let url = url::Url::parse(&format!("https://{}{}", domain, cookie.path().unwrap()))
                 .map_err(|err| ErrorKind::parse(format!("failed to construct URL for cookie domain: {err}")))?;
-            if let Some(cookie::Expiration::DateTime(ts)) = cookie.expires() {
-                if ts <= time::OffsetDateTime::now_utc() {
-                    // skip expired cookie
-                    continue;
-                }
+            if let Some(cookie::Expiration::DateTime(ts)) = cookie.expires()
+                && ts <= time::OffsetDateTime::now_utc()
+            {
+                // skip expired cookie
+                continue;
             }
 
             cookies.push((url, cookie));
