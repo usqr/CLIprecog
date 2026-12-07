@@ -41,6 +41,32 @@ ignore = [
   "RUSTSEC-2026-0099", # name constraints accepted for wildcard certs
   "RUSTSEC-2026-0104", # reachable panic in CRL parsing
   "RUSTSEC-2026-0009", # DoS via stack exhaustion
+  # FIXME(security): same chain — amzn-toolkit-telemetry-client enables
+  # aws-smithy-runtime/tls-rustls, which is the legacy hyper 0.14 + rustls 0.21
+  # client. Goes away with removing/replacing the AWS telemetry client (TODO.md).
+  "RUSTSEC-2026-0258", # h2 0.3.27: unbounded empty DATA frames
+  "RUSTSEC-2026-0346", # rustls 0.21.12: Debug impls expose TLS secrets
+  "RUSTSEC-2026-0349", # rustls 0.21.12: ServerHello downgrade of key exchange
+  "RUSTSEC-2026-0382", # rustls-webpki 0.101.7: distrusted intermediates
+  "RUSTSEC-2026-0441", # pin-utils unmaintained (via aws-smithy-http)
+  "RUSTSEC-2026-0543", # chrono unmaintained (via aws-smithy-protocol-test)
+  # FIXME(security): bundled SQLite in libsqlite3-sys 0.30 (rusqlite 0.32 +
+  # r2d2_sqlite 0.25). The fix needs rusqlite >= 0.41, which needs Rust 1.89;
+  # do it together with the next toolchain bump (TODO.md).
+  "RUSTSEC-2026-0459",
+  # quick-xml 0.30 via zbus_xml 4, a dev-dependency (tests only) of the vendored
+  # crates/zbus 4.4; not in any shipped binary. Goes away when crates/dbus moves
+  # to upstream zbus 5 and the vendored copy is dropped (TODO.md).
+  "RUSTSEC-2026-0194", # quick-xml: quadratic duplicate-attribute check
+  "RUSTSEC-2026-0195", # quick-xml: unbounded namespace allocation in NsReader
+  # Unmaintained z-variant family (zbus 4 vendored, zbus 5 via rfd → ashpd);
+  # no maintained replacement exists yet upstream.
+  "RUSTSEC-2026-0370", # zvariant
+  "RUSTSEC-2026-0371", # zbus_names
+  "RUSTSEC-2026-0372", # zvariant_derive
+  # Unmaintained, via figterm's alacritty_terminal fork (serde_yaml, nu-protocol).
+  "RUSTSEC-2024-0449", # unsafe-libyaml
+  "RUSTSEC-2026-0173", # proc-macro-error2
 ]
 
 [licenses]

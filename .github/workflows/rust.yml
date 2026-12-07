@@ -90,73 +90,31 @@ jobs:
       - name: Run tests
         run: cargo test --locked --workspace --lib --bins --test '*' --exclude fig_desktop-fuzz
 
-  cargo-clippy-windows:
-    name: Clippy Windows
-    runs-on: windows-latest
-    # Windows is not a supported target for this fork (macOS-focused). fig_ipc is
-    # built on Unix-domain sockets (tokio::net::UnixStream) with no Windows port,
-    # so q_cli does not compile here. Kept as an informational signal but
-    # non-blocking until/unless a Windows IPC transport is added.
-    continue-on-error: true
-    timeout-minutes: 60
-    steps:
-      - uses: actions/checkout@v4
-      - name: Install protoc (Windows)
-        run: choco install protoc -y --no-progress
-      - uses: dtolnay/rust-toolchain@1.84.0
-        id: toolchain
-        with:
-          components: clippy
-      - uses: actions/cache@v4
-        with:
-          path: |
-            ~/.cargo/registry/index/
-            ~/.cargo/registry/cache/
-            ~/.cargo/git/db/
-            target/
-          key: cargo-clippy-windows-${{ hashFiles('**/Cargo.lock') }}-${{ steps.toolchain.outputs.cachekey }}
-      - run: cargo clippy --locked -p q_cli --color always -- -D warnings
-
-  cargo-test-windows:
-    name: Test Windows
-    runs-on: windows-latest
-    # See cargo-clippy-windows: Windows is unsupported (no fig_ipc Windows IPC
-    # transport). Non-blocking until a port lands.
-    continue-on-error: true
-    timeout-minutes: 60
-    steps:
-      - uses: actions/checkout@v4
-      - name: Install protoc (Windows)
-        run: choco install protoc -y --no-progress
-      - uses: dtolnay/rust-toolchain@nightly
-        id: toolchain
-        with:
-          components: llvm-tools-preview
-      - uses: actions/cache@v4
-        with:
-          path: |
-            ~/.cargo/registry/index/
-            ~/.cargo/registry/cache/
-            ~/.cargo/git/db/
-            target/
-          key: cargo-test-windows-${{ hashFiles('**/Cargo.lock') }}-${{ steps.toolchain.outputs.cachekey }}
-      - name: Run tests
-        run: cargo test --locked -p q_cli
-
   cargo-fmt:
     name: Fmt
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
-      - uses: dtolnay/rust-toolchain@nightly
+      # Pinned: rustfmt's unstable options (wrap_comments, comment_width, …) change
+      # output between nightlies, so a floating `nightly` breaks this check on
+      # untouched code. Bump deliberately (and reformat) together with the
+      # pre-commit hook in .lintstagedrc.mjs and the `format` script in package.json.
+      - uses: dtolnay/rust-toolchain@master
         with:
+          toolchain: nightly-2026-06-20
           components: rustfmt
-      - run: cargo +nightly fmt --check -- --color always
+      - run: cargo +nightly-2026-06-20 fmt --check -- --color always
 
   cargo-deny:
     name: Deny
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - uses: EmbarkStudios/cargo-deny-action@v2
+      # Run cargo-deny on the runner rather than via EmbarkStudios/cargo-deny-action:
+      # the action's container can't install the toolchain pinned in
+      # rust-toolchain.toml ("override toolchain ... is not installed").
+      - uses: taiki-e/install-action@v2
+        with:
+          tool: cargo-deny@0.20.2
+      - run: cargo deny --all-features check
