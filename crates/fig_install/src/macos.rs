@@ -17,11 +17,12 @@ use crate::Error;
 async fn remove_in_dir_with_prefix_unless(dir: &Path, prefix: &str, unless: impl Fn(&str) -> bool) {
     if let Ok(mut entries) = fs::read_dir(dir).await {
         while let Ok(Some(entry)) = entries.next_entry().await {
-            if let Some(name) = entry.file_name().to_str() {
-                if name.starts_with(prefix) && !unless(name) {
-                    fs::remove_file(entry.path()).await.ok();
-                    fs::remove_dir_all(entry.path()).await.ok();
-                }
+            if let Some(name) = entry.file_name().to_str()
+                && name.starts_with(prefix)
+                && !unless(name)
+            {
+                fs::remove_file(entry.path()).await.ok();
+                fs::remove_dir_all(entry.path()).await.ok();
             }
         }
     }
@@ -88,17 +89,15 @@ pub(crate) async fn uninstall_desktop(ctx: &fig_os_shim::Context) -> Result<(), 
             .ok();
     }
 
-    if let Ok(old_fig_data_dir) = directories::old_fig_data_dir() {
-        if old_fig_data_dir.exists() {
-            if let Ok(metadata) = fs::symlink_metadata(&old_fig_data_dir).await {
-                if metadata.is_symlink() {
-                    fs::remove_file(&old_fig_data_dir)
-                        .await
-                        .map_err(|err| error!("Failed to remove the old fig data dir {old_fig_data_dir:?}: {err}"))
-                        .ok();
-                }
-            }
-        }
+    if let Ok(old_fig_data_dir) = directories::old_fig_data_dir()
+        && old_fig_data_dir.exists()
+        && let Ok(metadata) = fs::symlink_metadata(&old_fig_data_dir).await
+        && metadata.is_symlink()
+    {
+        fs::remove_file(&old_fig_data_dir)
+            .await
+            .map_err(|err| error!("Failed to remove the old fig data dir {old_fig_data_dir:?}: {err}"))
+            .ok();
     }
 
     Ok(())

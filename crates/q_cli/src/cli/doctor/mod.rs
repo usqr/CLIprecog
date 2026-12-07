@@ -1715,21 +1715,21 @@ impl DoctorCheck<SupportedTerminalCheckContext> for ImeStatusCheck {
                     .into_iter()
                     .find(|app| app.bundle_identifier.as_deref() == terminal.to_bundle_id().as_deref());
 
-                if let Some(app) = app {
-                    if !input_method.enabled_for_terminal_instance(terminal, app.process_identifier) {
-                        return Err(DoctorError::Error {
-                            reason: format!("Not enabled for {terminal}").into(),
-                            info: vec![
-                                format!(
-                                    "Restart {} [{}] to enable autocomplete in this terminal.",
-                                    terminal, app.process_identifier
-                                )
-                                .into(),
-                            ],
-                            fix: None,
-                            error: None,
-                        });
-                    }
+                if let Some(app) = app
+                    && !input_method.enabled_for_terminal_instance(terminal, app.process_identifier)
+                {
+                    return Err(DoctorError::Error {
+                        reason: format!("Not enabled for {terminal}").into(),
+                        info: vec![
+                            format!(
+                                "Restart {} [{}] to enable autocomplete in this terminal.",
+                                terminal, app.process_identifier
+                            )
+                            .into(),
+                        ],
+                        fix: None,
+                        error: None,
+                    });
                 }
             },
             _ => (),

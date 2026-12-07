@@ -21,18 +21,20 @@ const PREVIOUS_VERSION_KEY: &str = "desktop.versionAtPreviousLaunch";
 #[cfg(target_os = "macos")]
 pub async fn migrate_data_dir() {
     // Migrate the user data dir
-    if let (Ok(old), Ok(new)) = (fig_util::directories::old_fig_data_dir(), fig_data_dir()) {
-        if !old.is_symlink() && old.is_dir() && !new.is_dir() {
-            match tokio::fs::rename(&old, &new).await {
-                Ok(()) => {
-                    if let Err(err) = symlink(&new, &old).await {
-                        error!(%err, "Failed to symlink old user data dir");
-                    }
-                },
-                Err(err) => {
-                    error!(%err, "Failed to migrate user data dir");
-                },
-            }
+    if let (Ok(old), Ok(new)) = (fig_util::directories::old_fig_data_dir(), fig_data_dir())
+        && !old.is_symlink()
+        && old.is_dir()
+        && !new.is_dir()
+    {
+        match tokio::fs::rename(&old, &new).await {
+            Ok(()) => {
+                if let Err(err) = symlink(&new, &old).await {
+                    error!(%err, "Failed to symlink old user data dir");
+                }
+            },
+            Err(err) => {
+                error!(%err, "Failed to migrate user data dir");
+            },
         }
     }
 }
@@ -144,12 +146,11 @@ async fn symlink(src: impl AsRef<std::path::Path>, dst: impl AsRef<std::path::Pa
     match tokio::fs::symlink_metadata(dst).await {
         Ok(metadata) => {
             // If it's a symlink, check if it points to the right place
-            if metadata.file_type().is_symlink() {
-                if let Ok(read_link) = tokio::fs::read_link(dst).await {
-                    if read_link == src {
-                        return Ok(());
-                    }
-                }
+            if metadata.file_type().is_symlink()
+                && let Ok(read_link) = tokio::fs::read_link(dst).await
+                && read_link == src
+            {
+                return Ok(());
             }
 
             // If it's not a symlink or it points to the wrong place, delete it
@@ -203,10 +204,10 @@ pub async fn initialize_fig_dir(env: &fig_os_shim::Env) -> anyhow::Result<()> {
 
             for old_pty_binary_name in OLD_PTY_BINARY_NAMES {
                 let old_pty_binary_path = local_bin.join(old_pty_binary_name);
-                if old_pty_binary_path.exists() {
-                    if let Err(err) = tokio::fs::remove_file(&old_pty_binary_path).await {
-                        warn!(%err, "Failed to remove {old_pty_binary_name}: {old_pty_binary_path:?}");
-                    }
+                if old_pty_binary_path.exists()
+                    && let Err(err) = tokio::fs::remove_file(&old_pty_binary_path).await
+                {
+                    warn!(%err, "Failed to remove {old_pty_binary_name}: {old_pty_binary_path:?}");
                 }
             }
 
@@ -251,10 +252,10 @@ pub async fn initialize_fig_dir(env: &fig_os_shim::Env) -> anyhow::Result<()> {
                 for old_pty_binary_name in OLD_PTY_BINARY_NAMES {
                     // Remove legacy pty shell copies
                     let old_pty_binary_path = local_bin.join(format!("{shell} ({old_pty_binary_name})"));
-                    if old_pty_binary_path.exists() {
-                        if let Err(err) = tokio::fs::remove_file(&old_pty_binary_path).await {
-                            warn!(%err, "Failed to remove legacy pty: {old_pty_binary_path:?}");
-                        }
+                    if old_pty_binary_path.exists()
+                        && let Err(err) = tokio::fs::remove_file(&old_pty_binary_path).await
+                    {
+                        warn!(%err, "Failed to remove legacy pty: {old_pty_binary_path:?}");
                     }
                 }
             }
@@ -272,10 +273,10 @@ pub async fn initialize_fig_dir(env: &fig_os_shim::Env) -> anyhow::Result<()> {
 
             for old_cli_binary_name in OLD_CLI_BINARY_NAMES {
                 let old_cli_binary_path = local_bin.join(old_cli_binary_name);
-                if old_cli_binary_path.is_symlink() {
-                    if let Err(err) = symlink(&q_cli_path, &old_cli_binary_path).await {
-                        warn!(%err, "Failed to symlink legacy CLI: {old_cli_binary_path:?}");
-                    }
+                if old_cli_binary_path.is_symlink()
+                    && let Err(err) = symlink(&q_cli_path, &old_cli_binary_path).await
+                {
+                    warn!(%err, "Failed to symlink legacy CLI: {old_cli_binary_path:?}");
                 }
             }
         },
@@ -293,10 +294,10 @@ pub async fn initialize_fig_dir(env: &fig_os_shim::Env) -> anyhow::Result<()> {
                     .contains(&format!("{}/Contents/MacOS/", fig_util::consts::APP_BUNDLE_NAME))
             })
             .unwrap_or(false);
-        if points_into_bundle || !old_chat_path.exists() {
-            if let Err(err) = tokio::fs::remove_file(&old_chat_path).await {
-                warn!(%err, "Failed to remove stale {CHAT_BINARY_NAME} symlink");
-            }
+        if (points_into_bundle || !old_chat_path.exists())
+            && let Err(err) = tokio::fs::remove_file(&old_chat_path).await
+        {
+            warn!(%err, "Failed to remove stale {CHAT_BINARY_NAME} symlink");
         }
     }
 

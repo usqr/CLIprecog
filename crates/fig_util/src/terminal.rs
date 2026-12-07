@@ -228,10 +228,10 @@ impl Terminal {
 
         #[cfg(target_os = "macos")]
         {
-            if let Ok(bundle_id) = env.get("__CFBundleIdentifier") {
-                if let Some(term) = Self::from_bundle_id(bundle_id) {
-                    return Some(term);
-                }
+            if let Ok(bundle_id) = env.get("__CFBundleIdentifier")
+                && let Some(term) = Self::from_bundle_id(bundle_id)
+            {
+                return Some(term);
             }
         }
 
