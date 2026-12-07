@@ -408,10 +408,10 @@ impl PlatformStateImpl {
                         let title: id = msg_send![window, title];
 
                         // TODO: implement better method for determining if WebView belongs to autocomplete
-                        if let Some(title) = to_s(title) {
-                            if title == AUTOCOMPLETE_WINDOW_TITLE {
-                                return YES;
-                            }
+                        if let Some(title) = to_s(title)
+                            && title == AUTOCOMPLETE_WINDOW_TITLE
+                        {
+                            return YES;
                         }
                     }
 
@@ -426,12 +426,12 @@ impl PlatformStateImpl {
                         let title: id = msg_send![window, title];
 
                         // TODO: implement better method for determining if WebView belongs to autocomplete
-                        if let Some(title) = to_s(title) {
-                            if title == AUTOCOMPLETE_WINDOW_TITLE {
-                                // Prevent clicked window from taking focus
-                                let app: id = msg_send![application, sharedApplication];
-                                let _: () = msg_send![app, preventWindowOrdering];
-                            }
+                        if let Some(title) = to_s(title)
+                            && title == AUTOCOMPLETE_WINDOW_TITLE
+                        {
+                            // Prevent clicked window from taking focus
+                            let app: id = msg_send![application, sharedApplication];
+                            let _: () = msg_send![app, preventWindowOrdering];
                         }
 
                         // Invoke superclass implementation
@@ -596,19 +596,7 @@ impl PlatformStateImpl {
                 Ok(())
             },
             PlatformBoundEvent::AccessibilityUpdated { enabled } => {
-                let _was_enabled = ACCESSIBILITY_ENABLED.swap(enabled, Ordering::SeqCst);
-                // if enabled && !was_enabled {
-                //     tokio::runtime::Handle::current().spawn(async move {
-                //         fig_telemetry::emit_track(fig_telemetry::TrackEvent::new(
-                //             fig_telemetry::TrackEventType::GrantedAXPermission,
-                //             fig_telemetry::TrackSource::Desktop,
-                //             env!("CARGO_PKG_VERSION").into(),
-                //             std::iter::empty::<(&str, &str)>(),
-                //         ))
-                //         .await
-                //         .ok();
-                //     });
-                // }
+                ACCESSIBILITY_ENABLED.store(enabled, Ordering::SeqCst);
 
                 let proxy = self.proxy.clone();
                 let notifications_state = notifications_state.clone();
@@ -653,16 +641,16 @@ impl PlatformStateImpl {
             },
             PlatformBoundEvent::WindowDestroyed { app } => {
                 let mut focused = self.focused_window.lock().unwrap();
-                if let Some(focused_window) = focused.as_ref() {
-                    if focused_window.bundle_id() == app.bundle_id {
-                        focused.take();
-                        self.proxy
-                            .send_event(Event::WindowEvent {
-                                window_id: AUTOCOMPLETE_ID,
-                                window_event: WindowEvent::Hide,
-                            })
-                            .ok();
-                    }
+                if let Some(focused_window) = focused.as_ref()
+                    && focused_window.bundle_id() == app.bundle_id
+                {
+                    focused.take();
+                    self.proxy
+                        .send_event(Event::WindowEvent {
+                            window_id: AUTOCOMPLETE_ID,
+                            window_event: WindowEvent::Hide,
+                        })
+                        .ok();
                 }
                 Ok(())
             },

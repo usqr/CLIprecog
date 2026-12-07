@@ -42,10 +42,13 @@ Pending: autocomplete interactive smoke (requires new shell session).
 The desktop app (`crates/fig_desktop` + `packages/dashboard-app`) was cleaned in
 `chore(desktop): strip Amazon branding and leftovers of removed features`. Still open:
 
-- [ ] **Telemetry still goes to AWS.** `fig_telemetry` uses AWS Cognito + the AWS toolkit
-      telemetry endpoint (`amzn-toolkit-telemetry-client`). Decide: remove telemetry entirely,
-      or point it at our own endpoint. The dashboard's telemetry toggle says it sends to
-      "the upstream (AWS) telemetry service". Update that text when this changes.
+- [x] **AWS telemetry removed.** The `fig_telemetry`, `fig_telemetry_core`, `fig_aws_common`,
+      `amzn-toolkit-telemetry-client` and `aws-toolkit-telemetry-definitions` crates are gone, along
+      with the hidden `telemetry` subcommand and the dashboard toggle. The desktop API and figterm
+      still accept the telemetry requests and drop them, for wire compatibility.
+- [ ] **Unused telemetry bindings:** `packages/api-bindings` still exports `Telemetry`
+      (`telemetry.ts`, `sendTelemetry*Request`), and the protos keep `TelemetryTrackRequest`,
+      `TelemetryPageRequest` and figterm's `TelemetryRequest`. Drop them with the api-bindings rename.
 - [ ] **Rename the `@aws/amazon-q-developer-cli-api-bindings` npm package** (`packages/api-bindings`)
       and its ~70 importers (autocomplete, autocomplete-app, autocomplete-parser,
       api-bindings-wrappers, dashboard-app, tests/fig-api). Also rename the `@amzn/*` workspace
@@ -72,15 +75,14 @@ The desktop app (`crates/fig_desktop` + `packages/dashboard-app`) was cleaned in
       fixed most advisories. The rest are FIXME ignores in `deny.toml`, tracked below.
 - [x] **Rustfmt drift:** the Fmt job, the pre-commit hook and `pnpm format` are pinned to
       `nightly-2026-06-20`. Bump all three together, and reformat when you do.
+- [x] **Toolchain / SQLite bump:** Rust 1.97, rusqlite 0.43 + r2d2_sqlite 0.38 (fixes RUSTSEC-2026-0459),
+      and a full `cargo update`. Not yet taken: semver-major bumps (gtk 0.19, notify 9, parking_lot 0.13,
+      zbus 6 / zbus_xml 6); take them one at a time.
 - [ ] **Windows CI dropped.** The Clippy/Test Windows jobs could never pass: `fig_ipc` uses
       `tokio::net::UnixStream` and fails with `compile_error!("Unsupported platform")`. Bring them back
       after a named-pipe (or `uds_windows`) IPC port.
 - [ ] **`deny.toml` ignores to clear:**
-  - AWS telemetry stack (h2 0.3, rustls 0.21, rustls-webpki 0.101, pin-utils, chrono): these go
-    away with the telemetry decision above. `amzn-toolkit-telemetry-client` enables
-    `aws-smithy-runtime/tls-rustls`, which is the legacy hyper 0.14 client.
-  - RUSTSEC-2026-0459 (bundled SQLite in libsqlite3-sys 0.30): needs rusqlite >= 0.41 and a matching
-    r2d2_sqlite, and rusqlite 0.41 needs Rust 1.89. Do it together with the next toolchain bump.
+  - chrono (via nu-protocol) and pin-utils (via nix): unmaintained, not vulnerable.
   - quick-xml 0.30 (dev-dep of vendored `crates/zbus` 4.4) and the unmaintained zvariant family:
     move `crates/dbus` to upstream zbus 5 and drop the vendored copy.
   - unsafe-libyaml and proc-macro-error2 via figterm's `alacritty_terminal` (serde_yaml, nu-protocol).

@@ -16,7 +16,7 @@ fig_util.workspace = true
 parking_lot.workspace = true
 r2d2.workspace = true
 r2d2_sqlite.workspace = true
-rusqlite = { workspace = true, features = ["bundled", "serde_json"] }
+rusqlite = { workspace = true, features = ["bundled", "fallible_uint", "serde_json"] }
 serde_json.workspace = true
 serde.workspace = true
 thiserror.workspace = true

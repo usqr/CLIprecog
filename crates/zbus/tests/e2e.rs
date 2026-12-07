@@ -128,7 +128,7 @@ impl MyIface {
     #[instrument]
     async fn ping(&mut self, #[zbus(signal_context)] ctxt: SignalContext<'_>) -> u32 {
         self.count += 1;
-        if self.count % 3 == 0 {
+        if self.count.is_multiple_of(3) {
             MyIface::alert_count(&ctxt, self.count)
                 .await
                 .expect("Failed to emit signal");

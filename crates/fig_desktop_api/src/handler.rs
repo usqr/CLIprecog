@@ -209,8 +209,8 @@ where
                 GetSettingsPropertyRequest(request) => settings::get(request).await,
                 UpdateSettingsPropertyRequest(request) => settings::update(request).await,
                 // telemetry
-                TelemetryTrackRequest(request) => telemetry::handle_track_request(request).await,
-                TelemetryPageRequest(request) => telemetry::handle_page_request(request).await,
+                TelemetryTrackRequest(request) => telemetry::handle_track_request(request),
+                TelemetryPageRequest(request) => telemetry::handle_page_request(request),
                 AggregateSessionMetricActionRequest(request) => {
                     event_handler.aggregate_session_metric_action(request!(request)).await
                 },

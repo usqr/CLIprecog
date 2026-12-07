@@ -242,10 +242,7 @@ impl Node {
             if i.is_empty() {
                 continue;
             }
-            match node.children.get(i) {
-                Some(n) => node = n,
-                None => return None,
-            }
+            node = node.children.get(i)?;
         }
 
         Some(node)
@@ -326,7 +323,7 @@ impl Node {
 
     async fn introspect_to_writer<W: Write + Send>(&self, writer: &mut W) {
         enum Fragment<'a> {
-            /// Represent an unclosed node tree, could be further splitted into sub-`Fragment`s.
+            /// Represent an unclosed node tree, could be further split into sub-`Fragment`s.
             Node {
                 name: &'a str,
                 node: &'a Node,
@@ -344,7 +341,7 @@ impl Node {
         });
 
         // This can be seen as traversing the fragment tree in pre-order DFS with formatted XML
-        // fragment, splitted `Fragment::Node`s and `Fragment::End` being current node, left
+        // fragment, split `Fragment::Node`s and `Fragment::End` being current node, left
         // subtree and right leaf respectively.
         while let Some(fragment) = stack.pop() {
             match fragment {

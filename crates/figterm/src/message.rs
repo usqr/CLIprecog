@@ -25,7 +25,6 @@ use fig_proto::figterm::{
     self,
     FigtermRequestMessage,
     FigtermResponseMessage,
-    TelemetryRequest,
 };
 use fig_proto::remote::{
     Clientbound,
@@ -188,15 +187,15 @@ pub async fn process_figterm_request(
                     trace!(?expected, "lock set, expected buffer");
                     *EXPECTED_BUFFER.lock().unwrap() = expected;
                 }
-                if let Some(ref insertion_buffer) = request.insertion_buffer {
-                    if buffer.ne(insertion_buffer) {
-                        if buffer.starts_with(insertion_buffer) {
-                            if let Some(len_diff) = buffer.len().checked_sub(insertion_buffer.len()) {
-                                insertion_string.extend(std::iter::repeat_n('\x08', len_diff));
-                            }
-                        } else if insertion_buffer.starts_with(&buffer) {
-                            insertion_string.push_str(&insertion_buffer[buffer.len()..]);
+                if let Some(ref insertion_buffer) = request.insertion_buffer
+                    && buffer.ne(insertion_buffer)
+                {
+                    if buffer.starts_with(insertion_buffer) {
+                        if let Some(len_diff) = buffer.len().checked_sub(insertion_buffer.len()) {
+                            insertion_string.extend(std::iter::repeat_n('\x08', len_diff));
                         }
+                    } else if insertion_buffer.starts_with(&buffer) {
+                        insertion_string.push_str(&insertion_buffer[buffer.len()..]);
                     }
                 }
             }
@@ -313,14 +312,8 @@ pub async fn process_figterm_message(
         | Some(FigtermRequest::InlineShellCompletionSetEnabled(_)) => {
             warn!("Inline shell completion is no longer supported");
         },
-        Some(FigtermRequest::Telemtety(TelemetryRequest { event_blob })) => {
-            match fig_telemetry::AppTelemetryEvent::from_json(&event_blob) {
-                Ok(event) => {
-                    tokio::spawn(fig_telemetry::send_event(event));
-                },
-                Err(err) => error!(%err, "Failed to parse telemetry event"),
-            }
-        },
+        // Telemetry was removed; the request stays in the proto for wire compatibility.
+        Some(FigtermRequest::Telemtety(_)) => {},
         Some(request) => {
             match process_figterm_request(request, main_loop_tx, term, pty_master, key_interceptor).await {
                 Ok(Some(response)) => {

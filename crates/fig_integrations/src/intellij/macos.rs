@@ -128,7 +128,7 @@ impl Integration for IntelliJIntegration {
             .await
             .map_err(|err| Error::Custom(format!("Failed creating plugin lib folder: {err:?}").into()))?;
 
-        let jar_path = lib_dir.join(format!("{}.jar", &plugin_slug));
+        let jar_path = lib_dir.join(format!("{plugin_slug}.jar"));
         tokio::fs::write(&jar_path, PLUGIN_CONTENTS)
             .await
             .map_err(|err| Error::Custom(format!("Failed writing plugin jar to {jar_path:?}: {err:?}").into()))?;

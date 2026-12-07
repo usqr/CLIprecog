@@ -29,7 +29,7 @@ Early fork. Renaming and decoupling from AWS is in progress. The upstream code b
 | `crates/figterm/` | PTY wrapper that intercepts shell input |
 | `crates/fig_desktop/` | Native overlay app (windowing via `tao`/`wry`) |
 | `crates/fig_input_method/` | macOS input method, used to read cursor position |
-| `crates/fig_*` | Supporting Rust crates: IPC, settings, telemetry, integrations |
+| `crates/fig_*` | Supporting Rust crates: IPC, settings, integrations |
 | `extensions/vscode`, `extensions/jetbrains` | Editor integrations (kept upstream-as-is for now) |
 | `proto/` | Protobuf IPC schema between the components |
 
