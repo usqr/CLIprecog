@@ -75,13 +75,14 @@ The desktop app (`crates/fig_desktop` + `packages/dashboard-app`) was cleaned in
       fixed most advisories. The rest are FIXME ignores in `deny.toml`, tracked below.
 - [x] **Rustfmt drift:** the Fmt job, the pre-commit hook and `pnpm format` are pinned to
       `nightly-2026-06-20`. Bump all three together, and reformat when you do.
+- [x] **Toolchain / SQLite bump:** Rust 1.97, rusqlite 0.43 + r2d2_sqlite 0.38 (fixes RUSTSEC-2026-0459),
+      and a full `cargo update`. Not yet taken: semver-major bumps (gtk 0.19, notify 9, parking_lot 0.13,
+      zbus 6 / zbus_xml 6); take them one at a time.
 - [ ] **Windows CI dropped.** The Clippy/Test Windows jobs could never pass: `fig_ipc` uses
       `tokio::net::UnixStream` and fails with `compile_error!("Unsupported platform")`. Bring them back
       after a named-pipe (or `uds_windows`) IPC port.
 - [ ] **`deny.toml` ignores to clear:**
   - chrono (via nu-protocol) and pin-utils (via nix): unmaintained, not vulnerable.
-  - RUSTSEC-2026-0459 (bundled SQLite in libsqlite3-sys 0.30): needs rusqlite >= 0.41 and a matching
-    r2d2_sqlite, and rusqlite 0.41 needs Rust 1.89. Do it together with the next toolchain bump.
   - quick-xml 0.30 (dev-dep of vendored `crates/zbus` 4.4) and the unmaintained zvariant family:
     move `crates/dbus` to upstream zbus 5 and drop the vendored copy.
   - unsafe-libyaml and proc-macro-error2 via figterm's `alacritty_terminal` (serde_yaml, nu-protocol).

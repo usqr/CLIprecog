@@ -5,26 +5,11 @@ db-urls = ["https://github.com/rustsec/advisory-db"]
 yanked = "deny"
 
 ignore = [
-  # yaml-rust is required for syntect
-  "RUSTSEC-2024-0320",
   # proc-macro-error is a transitive dependency of a number of dependencies, 
   # this is allowed for now til the ecosystem migrates away
   "RUSTSEC-2024-0370",
   # blocked on portable-pty migrating away from serial
   "RUSTSEC-2017-0008",
-  # gtk3-rs is used by tao/wry, we can not remove these til the migrate
-  "RUSTSEC-2024-0411",
-  "RUSTSEC-2024-0412",
-  "RUSTSEC-2024-0413",
-  "RUSTSEC-2024-0414",
-  "RUSTSEC-2024-0415",
-  "RUSTSEC-2024-0416",
-  "RUSTSEC-2024-0417",
-  "RUSTSEC-2024-0418",
-  "RUSTSEC-2024-0419",
-  "RUSTSEC-2024-0420",
-  # glib is required by gtk via tao, depends on upgrading those dependencies
-  "RUSTSEC-2024-0429",
   # paste is used in core deps
   "RUSTSEC-2024-0436",
   # Unmaintained-crate advisories on transitive deps inherited from the tree;
@@ -37,10 +22,6 @@ ignore = [
   # (figterm's alacritty_terminal fork), pin-utils via nix.
   "RUSTSEC-2026-0441", # pin-utils
   "RUSTSEC-2026-0543", # chrono
-  # FIXME(security): bundled SQLite in libsqlite3-sys 0.30 (rusqlite 0.32 +
-  # r2d2_sqlite 0.25). The fix needs rusqlite >= 0.41, which needs Rust 1.89;
-  # do it together with the next toolchain bump (TODO.md).
-  "RUSTSEC-2026-0459",
   # quick-xml 0.30 via zbus_xml 4, a dev-dependency (tests only) of the vendored
   # crates/zbus 4.4; not in any shipped binary. Goes away when crates/dbus moves
   # to upstream zbus 5 and the vendored copy is dropped (TODO.md).
@@ -74,17 +55,10 @@ allow = [
   "MIT",
   "MPL-2.0",
   "NCSA",
-  "OpenSSL",
   "Unicode-3.0",
   "Zlib",
   "CDLA-Permissive-2.0",
 ]
-
-[[licenses.clarify]]
-name = "ring"
-version = "*"
-expression = "MIT AND ISC AND OpenSSL"
-license-files = [{ path = "LICENSE", hash = 0xbd0eed23 }]
 
 [bans]
 multiple-versions = "allow"
