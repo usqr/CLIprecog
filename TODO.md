@@ -34,3 +34,64 @@ Pending: autocomplete interactive smoke (requires new shell session).
 
 ## Verification still to run
 - Autocomplete interactive smoke (open a fresh shell with the new binary on PATH; the `precog doctor` "terminal not running with latest integration" warning will clear on restart).
+
+---
+
+# TODO — Amazon de-branding follow-ups
+
+The desktop app (`crates/fig_desktop` + `packages/dashboard-app`) was cleaned in
+`chore(desktop): strip Amazon branding and leftovers of removed features`. Still open:
+
+- [ ] **Telemetry still goes to AWS.** `fig_telemetry` uses AWS Cognito + the AWS toolkit
+      telemetry endpoint (`amzn-toolkit-telemetry-client`). Decide: remove telemetry entirely,
+      or point it at our own endpoint. The dashboard's telemetry toggle says it sends to
+      "the upstream (AWS) telemetry service". Update that text when this changes.
+- [ ] **Rename the `@aws/amazon-q-developer-cli-api-bindings` npm package** (`packages/api-bindings`)
+      and its ~70 importers (autocomplete, autocomplete-app, autocomplete-parser,
+      api-bindings-wrappers, dashboard-app, tests/fig-api). Also rename the `@amzn/*` workspace
+      package scopes (e.g. `@amzn/dashboard-app`, `@amzn/types`).
+- [ ] **CLI (`q_cli`) still opens the AWS uninstall survey:** `fig_install::UNINSTALL_URL`
+      (`https://pulse.aws/...`), used in `cli/uninstall.rs`, `cli/app/mod.rs`,
+      `cli/internal/mod.rs`. Remove it or replace it.
+- [ ] **AWS docs links in `fig_util::consts::url`** (`AUTOCOMPLETE_WIKI`, `AUTOCOMPLETE_SSH_WIKI`, …),
+      e.g. used by `precog doctor`'s sshd_config check.
+- [ ] **`CHAT_BINARY_NAME`** is still in `fig_util` and `fig_log` (`q chat` was removed).
+- [ ] **`OnboardingAction::PostLogin`** in `proto/fig.proto` is a no-op left over from the auth
+      removal. Drop it from the proto + handlers.
+- [ ] **GNOME extensions** (`extensions/gnome-extension`, `extensions/gnome-legacy-extension`):
+      `amazon-q-for-cli-*` schema/resource names, UUIDs, README.
+- [ ] **VS Code / JetBrains extensions** (`extensions/vscode`, `extensions/jetbrains`): Amazon
+      naming in the manifests and README.
+- [ ] **Repo docs:** `SECURITY.md`, `turbo.json`, and the `packages/*/package.json` `repository`
+      fields still point at `aws/amazon-q-developer-cli`.
+- [ ] **Licensing:** `packages/dashboard-app/public/license/NOTICE.txt` and the root `NOTICE`
+      keep the Amazon attribution. That is required for the Apache-2.0 upstream, so keep the
+      attribution, but check the wording.
+- [ ] **CI `Deny` job is red on `main`:** its container can't find the `1.88.0-x86_64-unknown-linux-musl`
+      toolchain that `rust-toolchain.toml` requires ("override toolchain … is not installed"). Install
+      that target/toolchain in the job (or drop the musl target from `rust-toolchain.toml` for it).
+- [ ] **Rustfmt drift:** under the current nightly, `cargo +nightly fmt --check` fails across
+      the workspace (comment re-wrapping), which blocks the pre-commit hook. Pin the nightly
+      date in CI/hook, or reformat once.
+- [ ] **Packaging scripts are still Amazon Q-branded** (`build-scripts/const.py`, `manifest.py`):
+      `APP_NAME = "Amazon Q"`, `MACOS_BUNDLE_ID = "com.amazon.codewhisperer"`, binaries `q`/`qterm`/`q-desktop`,
+      `LINUX_PACKAGE_NAME = "amazon-q"`, `com.amazon.*` signing identifiers, `"packaged_by": "amazon"`.
+      `bundle/linux/install.sh` also still installs `q`/`qterm`, so packaged builds don't match the
+      `precog` name the dashboard/help text uses.
+      Align them with `fig_util::consts` (Precog / `dev.precog.cli` / `precog` / `precogterm`). The S3/CodeSigning
+      upload steps in `build.py` are AWS-internal too. (The chat-binary download was already removed in PR #9.)
+- [ ] **`crates/fig_desktop/Makefile` `install-macos-bundle`** installs the binary as `fig_desktop`, but the
+      launch agent expects `APP_PROCESS_NAME` (`q_desktop`). It also writes no Info.plist. Fix the target or
+      drop it (`ops-scripts/reinstall.sh` is the real path). This was there before the PR #9 review.
+- [x] **Dashboard "View licenses"** now opens the in-app `/licenses` page, which reads the bundled
+      `license/NOTICE.txt`. It works on every platform and install location (PR #9).
+- [ ] **Leftover chat binaries from older installs:** macOS removes a `~/.local/bin/precogchat` symlink
+      into an app bundle. On Linux the AppImage-extracted `precogchat` stays until `precog uninstall`,
+      because deleting it blindly could remove a user's own file. Decide whether to add a guarded
+      migration. Leave the upstream `qchat` name alone: it may belong to a real Amazon Q install.
+- [ ] **`precog uninstall` deletes `~/.local/bin/precogchat` unconditionally** (`fig_install/src/common.rs`
+      `all_binary_names`). We no longer ship it, so add an ownership check or drop it from the list.
+- [ ] **`build-scripts` ruff lint** fails under current ruff (12 pre-existing errors: import sorting, UP035…).
+      Pin ruff or run `ruff check --fix`.
+- [ ] Smoke-test the dashboard on macOS after these changes (onboarding modal wordmark,
+      Preferences, Help page).

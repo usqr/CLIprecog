@@ -1,9 +1,10 @@
 import { UserPrefView } from "@/components/preference/list";
 import { Button } from "@/components/ui/button";
 import settings from "@/data/preferences";
-import { Native } from "@aws/amazon-q-developer-cli-api-bindings";
+import { useNavigate } from "react-router-dom";
 
 export default function Page() {
+  const navigate = useNavigate();
   return (
     <>
       <UserPrefView array={settings} />
@@ -17,11 +18,7 @@ export default function Page() {
         <Button
           variant="link"
           className="px-0 text-blue-500 hover:underline decoration-1 underline-offset-1 hover:text-blue-800 hover:underline-offset-4 transition-all duration-100 text-sm"
-          onClick={() => {
-            Native.open(
-              "file:///Applications/Amazon Q.app/Contents/Resources/dashboard/license/NOTICE.txt",
-            );
-          }}
+          onClick={() => navigate("/licenses")}
         >
           View licenses
         </Button>

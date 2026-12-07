@@ -47,7 +47,7 @@ export default function Page() {
   // }, [])
 
   useEffect(() => {
-    fetch("/assets/license/NOTICE.txt")
+    fetch("/license/NOTICE.txt")
       .then((response) => {
         if (!response.ok) {
           throw new Error("HTTP error " + response.status);

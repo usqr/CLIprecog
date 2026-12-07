@@ -26,8 +26,6 @@ use super::{
 use crate::EventLoopProxy;
 use crate::event::Event;
 
-pub async fn post_login() {}
-
 pub async fn onboarding<Ctx>(request: OnboardingRequest, proxy: &EventLoopProxy, ctx: &Ctx) -> RequestResult
 where
     Ctx: SettingsProvider + StateProvider + ContextProvider + ContextArcProvider + Send + Sync,
@@ -61,8 +59,6 @@ where
                 uninstall,
             };
 
-            fig_util::open_url(fig_install::UNINSTALL_URL).ok();
-
             let result = match uninstall(InstallComponents::all(), ctx.context_arc()).await {
                 Ok(_) => RequestResult::success(),
                 Err(err) => RequestResult::error(err.to_string()),
@@ -71,10 +67,7 @@ where
             proxy.send_event(Event::ControlFlow(ControlFlow::Exit)).ok();
             result
         },
-        OnboardingAction::FinishOnboarding => {
-            post_login().await;
-            RequestResult::success()
-        },
+        OnboardingAction::FinishOnboarding | OnboardingAction::PostLogin => RequestResult::success(),
         OnboardingAction::LaunchShellOnboarding => {
             fig_settings::state::set_value("user.onboarding", false).ok();
 
@@ -124,10 +117,6 @@ where
                 } => RequestResult::error(message),
                 _ => RequestResult::error("Failed to prompt for accessibility permissions"),
             }
-        },
-        OnboardingAction::PostLogin => {
-            post_login().await;
-            RequestResult::success()
         },
         OnboardingAction::CloseAccessibilityPromptWindow
         | OnboardingAction::RequestRestart
